@@ -64,7 +64,14 @@
         .input-field { width: 100%; background: var(--input-bg); border: 1px solid #444; padding: 12px; color: white; border-radius: 8px; font-family: 'Montserrat', sans-serif; outline: none; }
         .input-field:focus { border-color: var(--gold); }
 
-        .form-title { color: var(--gold); font-family: 'Cinzel', serif; font-size: 1.8rem; margin-bottom: 40px; border-bottom: 1px solid #444; padding-bottom: 15px; }
+        .form-title { 
+            color: var(--gold); 
+            font-family: 'Cinzel', serif; 
+            font-size: 1.8rem; 
+            margin-bottom: 50px; /* Aumentado o espaço aqui */
+            border-bottom: 1px solid #444; 
+            padding-bottom: 15px; 
+        }
 
         .radio-group { width: 100%; display: flex; flex-direction: column; gap: 10px; }
         .radio-label { width: 100%; cursor: pointer; }
@@ -102,7 +109,7 @@
             overflow: hidden;
             border: 1px solid #333;
             margin-top: 20px;
-            display: none; /* Escondido por padrão, JS controla */
+            display: none; /* Controlado pelo JS */
         }
         
         .log-header {
@@ -179,10 +186,11 @@
                 <div style="margin-top:15px; color:var(--gold); font-size:0.8rem;">Barney te deseja boa sorte! 🏆</div>
             </div>
 
+            <!-- FORMULÁRIO -->
             <div id="card-form" class="card">
                 <h2 class="form-title">Ficha de Inscrição</h2>
-                <form id="chessForm" class="form-content" name="inscricao-xadrez" method="POST" data-netlify="true">
-                    <input type="hidden" name="form-name" value="inscricao-xadrez" />
+                <form id="chessForm" class="form-content" onsubmit="submitForm(event)">
+                    
                     <div class="form-group">
                         <label class="label">Qual o seu nickname?</label>
                         <input type="text" name="nickname" class="input-field" placeholder="Ex: MagnusCarlsen" required>
@@ -221,11 +229,18 @@
                         <div style="color:#f55; font-weight:bold; font-size:0.8rem; margin-bottom:5px;">⚠️ ATENÇÃO</div>
                         <p style="font-size:0.75rem; color:#ccc;">Não comparecer = Desclassificação.<br>Uso de engine = Banimento.</p>
                     </div>
+                    
+                    <!-- CAMPOS OCULTOS PARA CONFIGURAR O ENVIO -->
+                    <input type="hidden" name="_captcha" value="false">
+                    <input type="hidden" name="_template" value="table">
+                    <input type="hidden" name="_subject" value="Nova Inscrição Xadrez!">
+                    
                     <button type="submit" id="submitBtn" class="cta-button">Confirmar</button>
                     <button type="button" onclick="showInvite()" class="btn-outline">Voltar</button>
                 </form>
             </div>
 
+            <!-- Sucesso -->
             <div id="card-success" class="card">
                 <i class="fa-solid fa-circle-check" style="font-size:4rem; color:#4dff88; margin-bottom:20px;"></i>
                 <h3>Inscrição Confirmada!</h3>
@@ -243,28 +258,25 @@
                 </div>
                 
                 <div class="bracket-display">
-                    <!-- IMAGENS -->
+                    <!-- IMAGENS DO CHAVEAMENTO -->
+                    <!-- Troque os links aqui -->
                     <img id="img-avancado" src="https://placehold.co/600x800/111/gold?text=Chaveamento+Avancado" class="bracket-img active" alt="Chaveamento Avançado">
                     <img id="img-intermediario" src="https://placehold.co/600x400/111/silver?text=Chaveamento+Intermediario" class="bracket-img" alt="Chaveamento Intermediário">
                 </div>
 
-                <!-- LISTA: AVANÇADO -->
+                <!-- LISTA 1: AVANÇADO -->
                 <div id="log-avancado" class="match-log-container" style="display: block;">
                     <div class="log-header">
                         <i class="fa-solid fa-chess-queen"></i> Partidas Avançado
                     </div>
                     
                     <div class="match-list-content">
-                        <!-- COLE AS PARTIDAS DO AVANÇADO AQUI --> 
-                        
-                         <!-- Resultado aqui -->
-</div>
-
+                        <!-- COLE PARTIDAS AVANÇADO AQUI -->
                         <!-- Exemplo:
                         <div class="match-row">
                             <div class="match-round"><span class="round-badge">OITAVAS</span></div>
                             <div class="match-players">
-                                <div class="players-vs"><span class="p-name">J1</span> <span class="vs-txt">vs</span> <span class="p-name">J2</span></div>
+                                <div class="players-vs"><span class="p-name">Barney</span> <span class="vs-txt">vs</span> <span class="p-name">Hikki</span></div>
                             </div>
                             <div class="match-result">1-0</div>
                         </div>
@@ -272,14 +284,14 @@
                     </div>
                 </div>
 
-                <!-- LISTA: INTERMEDIÁRIO -->
+                <!-- LISTA 2: INTERMEDIÁRIO -->
                 <div id="log-intermediario" class="match-log-container" style="display: none;">
                     <div class="log-header">
                         <i class="fa-solid fa-chess-pawn"></i> Partidas Intermediário
                     </div>
                     
                     <div class="match-list-content">
-                        <!-- COLE AS PARTIDAS DO INTERMEDIÁRIO AQUI -->
+                        <!-- COLE PARTIDAS INTERMEDIÁRIO AQUI -->
                         
                     </div>
                 </div>
@@ -290,6 +302,12 @@
     </div>
 
     <script>
+        // ==========================================
+        //  👇 COLOQUE SEU E-MAIL AQUI EMBAIXO 👇
+        // ==========================================
+        const SEU_EMAIL = "adriamovelloso@gmail.com"; 
+
+        // --- NAVEGAÇÃO ---
         function switchView(view) {
             document.getElementById('view-home').style.display = view === 'home' ? 'block' : 'none';
             document.getElementById('view-bracket').style.display = view === 'bracket' ? 'block' : 'none';
@@ -312,15 +330,12 @@
         }
 
         function showImage(type, btn) {
-            // Botões
             document.querySelectorAll('.cat-btn').forEach(b => b.classList.remove('active'));
             btn.classList.add('active');
-
-            // Imagens
             document.getElementById('img-avancado').classList.remove('active');
             document.getElementById('img-intermediario').classList.remove('active');
-
-            // Listas (Logs)
+            
+            // Troca também os relatórios
             document.getElementById('log-avancado').style.display = 'none';
             document.getElementById('log-intermediario').style.display = 'none';
 
@@ -333,32 +348,32 @@
             }
         }
 
-        // Netlify Form Submission
-        document.querySelector("form").addEventListener("submit", handleSubmit);
-        function handleSubmit(e) {
+        // --- ENVIO VIA AJAX (FORMSUBMIT) ---
+        function submitForm(e) {
             e.preventDefault();
             const btn = document.getElementById('submitBtn');
             const originalText = btn.innerText;
-            const myForm = e.target;
-            const formData = new FormData(myForm);
+            
+            if(!SEU_EMAIL) {
+                alert("ERRO: Você precisa colocar seu e-mail na linha 348 do código!");
+                return;
+            }
+
+            const formData = new FormData(document.getElementById('chessForm'));
             btn.innerText = "Enviando...";
             btn.disabled = true;
-            fetch("/", {
+
+            fetch(`https://formsubmit.co/ajax/${SEU_EMAIL}`, {
                 method: "POST",
-                headers: { "Content-Type": "application/x-www-form-urlencoded" },
-                body: new URLSearchParams(formData).toString(),
+                body: formData
             })
+            .then(res => res.json())
             .then(() => {
                 document.getElementById('card-form').classList.remove('active');
                 document.getElementById('card-success').classList.add('active');
-                btn.innerText = originalText;
-                btn.disabled = false;
             })
-            .catch((error) => {
-                alert("Erro ao enviar. Verifique sua conexão.");
-                btn.innerText = originalText;
-                btn.disabled = false;
-            });
+            .catch(() => alert("Erro ao enviar. Tente novamente."))
+            .finally(() => { btn.innerText = originalText; btn.disabled = false; });
         }
     </script>
 </body>
